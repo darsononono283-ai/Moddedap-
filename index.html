@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fffdf7">
+<title>DA•OFFICIAL SAFELINK</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --yellow:#ffd400;
+  --blue:#2563eb;
+  --red:#ff3b30;
+  --black:#171717;
+  --white:#fffdf7;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  font-family:'Nunito',sans-serif;
+  background:var(--white);
+  color:var(--black);
+  min-height:100vh;
+  background-image:radial-gradient(#222 0.7px,transparent 0.7px);
+  background-size:15px 15px;
+}
+
+header {
+  padding:18px 6%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:3px solid var(--black);
+  background:var(--white);
+}
+
+.logo {
+  font-size:21px;
+  font-weight:1000;
+}
+
+.logo span {color:var(--blue);}
+
+.nav {
+  background:var(--yellow);
+  border:2px solid var(--black);
+  padding:8px 15px;
+  font-weight:900;
+  box-shadow:3px 3px 0 var(--black);
+}
+
+main {
+  width:90%;
+  max-width:750px;
+  margin:65px auto;
+  text-align:center;
+}
+
+.sticker {
+  display:inline-block;
+  background:var(--red);
+  color:white;
+  padding:8px 17px;
+  border:2px solid var(--black);
+  transform:rotate(-4deg);
+  box-shadow:4px 4px 0 var(--black);
+  font-weight:900;
+}
+
+h1 {
+  font-size:clamp(35px,8vw,65px);
+  line-height:1.1;
+  font-weight:1000;
+  margin:25px 0 12px;
+}
+
+h1 span {color:var(--blue);}
+
+.subtitle {
+  color:#555;
+  font-weight:700;
+  margin-bottom:35px;
+}
+
+.panel {
+  background:white;
+  padding:25px;
+  border:3px solid var(--black);
+  border-radius:18px;
+  box-shadow:8px 8px 0 var(--black);
+  text-align:left;
+}
+
+label {
+  font-weight:900;
+  display:block;
+  margin-bottom:10px;
+}
+
+input {
+  width:100%;
+  padding:16px;
+  border:3px solid var(--black);
+  border-radius:10px;
+  font-size:15px;
+  outline:none;
+  font-family:inherit;
+}
+
+input:focus {border-color:var(--blue);}
+
+button {
+  width:100%;
+  margin-top:17px;
+  padding:16px;
+  border:3px solid var(--black);
+  border-radius:10px;
+  background:var(--yellow);
+  box-shadow:4px 4px 0 var(--black);
+  font-size:16px;
+  font-weight:1000;
+  cursor:pointer;
+  font-family:inherit;
+  transition:.2s;
+}
+
+button:active {
+  transform:translate(3px,3px);
+  box-shadow:1px 1px 0 var(--black);
+}
+
+.result {
+  display:none;
+  margin-top:25px;
+  background:#e9f0ff;
+  border:3px solid var(--blue);
+  padding:17px;
+  border-radius:12px;
+  overflow-wrap:anywhere;
+}
+
+.result strong {
+  display:block;
+  margin-bottom:10px;
+}
+
+#shortUrl {
+  font-weight:900;
+  color:var(--blue);
+}
+
+.copy {
+  background:var(--blue);
+  color:white;
+}
+
+.features {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:35px;
+}
+
+.feature {
+  padding:17px 8px;
+  border:2px solid var(--black);
+  background:white;
+  box-shadow:4px 4px 0 var(--black);
+  border-radius:10px;
+  font-size:13px;
+  font-weight:900;
+}
+
+.feature div {
+  font-size:25px;
+  margin-bottom:8px;
+}
+
+footer {
+  margin-top:65px;
+  padding:25px;
+  text-align:center;
+  background:var(--yellow);
+  border-top:3px solid var(--black);
+  font-size:13px;
+  font-weight:900;
+}
+
+@media(max-width:500px) {
+  main {margin:45px auto;}
+  .features {grid-template-columns:1fr;}
+  .panel {padding:18px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DA<span>•</span>OFFICIAL</div>
+  <div class="nav">SAFELINK</div>
+</header>
+
+<main>
+  <div class="sticker">🚀 LINK GENERATOR</div>
+
+  <h1>SHORTEN YOUR <span>LINK!</span></h1>
+
+  <p class="subtitle">
+    Ubah tautan panjang menjadi tautan pendek dengan mudah.
+  </p>
+
+  <section class="panel">
+    <label for="longUrl">MASUKKAN URL KAMU</label>
+
+    <input
+      type="url"
+      id="longUrl"
+      placeholder="https://example.com/your-link"
+    >
+
+    <button onclick="generateLink()">
+      ⚡ GENERATE SAFELINK
+    </button>
+
+    <div class="result" id="result">
+      <strong>🎉 SHORTLINK BERHASIL DIBUAT!</strong>
+      <div id="shortUrl"></div>
+      <button class="copy" onclick="copyLink()">
+        📋 SALIN LINK
+      </button>
+    </div>
+  </section>
+
+  <div class="features">
+    <div class="feature">
+      <div>🔗</div>
+      SHORT LINK
+    </div>
+    <div class="feature">
+      <div>⚡</div>
+      FAST ACCESS
+    </div>
+    <div class="feature">
+      <div>🛡️</div>
+      SAFE REDIRECT
+    </div>
+  </div>
+</main>
+
+<footer>
+  © 2026 DA•OFFICIAL SAFELINK<br>
+  All Rights Reserved.
+</footer>
+
+<script>
+  
+async function generateLink() {
+  const input = document.getElementById('longUrl');
+  const url = input.value.trim();
+  const button = document.querySelector('.panel button');
+
+  let parsed;
+
+  try {
+    parsed = new URL(url);
+  } catch {
+    alert('URL tidak valid!');
+    return;
+  }
+
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    alert('URL harus HTTP atau HTTPS!');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'MEMBUAT LINK...';
+
+  try {
+    const { data, error } = await db.rpc(
+      'create_shortlink',
+      { p_url: url }
+    );
+
+    if (error) throw error;
+
+    const shortLink = new URL(
+      'go.html?code=' + encodeURIComponent(data),
+      location.href
+    ).href;
+
+    document.getElementById('shortUrl').textContent = shortLink;
+    document.getElementById('result').style.display = 'block';
+
+  } catch (error) {
+    alert('Gagal membuat link: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = '⚡ GENERATE SAFELINK';
+  }
+}
+
+
+function copyLink() {
+  const link = document.getElementById('shortUrl').textContent;
+
+  navigator.clipboard.writeText(link)
+    .then(() => alert('Link berhasil disalin!'))
+    .catch(() => alert('Gagal menyalin link.'));
+}
+  
+
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js">
+</script>
+
+</body>
+</html>

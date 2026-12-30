@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffdf7">
+<title>DA•OFFICIAL | Safelink</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:#fffdf7;
+color:#171717;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+background-image:radial-gradient(#aaa 1px,transparent 1px);
+background-size:15px 15px;
+}
+
+.container{
+width:100%;
+max-width:480px;
+background:white;
+border:3px solid #171717;
+border-radius:18px;
+padding:25px;
+text-align:center;
+box-shadow:8px 8px 0 #171717;
+}
+
+.logo{
+font-weight:1000;
+font-size:22px;
+margin-bottom:25px;
+}
+
+.logo span{color:#2563eb}
+
+.tag{
+display:inline-block;
+background:#ffd400;
+border:2px solid #171717;
+padding:7px 13px;
+font-weight:bold;
+transform:rotate(-3deg);
+}
+
+h1{
+font-size:30px;
+margin:20px 0 10px;
+}
+
+p{
+color:#666;
+line-height:1.6;
+font-size:14px;
+}
+
+.ad{
+margin:25px 0;
+min-height:120px;
+border:2px dashed #999;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#888;
+font-weight:bold;
+}
+
+.timer{
+width:100px;
+height:100px;
+border:7px solid #ffd400;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:38px;
+font-weight:1000;
+margin:20px auto;
+}
+
+button{
+width:100%;
+padding:15px;
+border:3px solid #171717;
+border-radius:10px;
+background:#2563eb;
+color:white;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+box-shadow:4px 4px 0 #171717;
+}
+
+button:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
+.status{
+margin:15px 0;
+font-size:13px;
+font-weight:bold;
+}
+
+footer{
+margin-top:25px;
+font-size:11px;
+color:#888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">DA<span>•</span>OFFICIAL</div>
+
+<div class="tag">SECURE REDIRECT</div>
+
+<h1>Link Kamu Siap!</h1>
+
+<p>
+Tunggu sebentar. Kami sedang menyiapkan
+tautan tujuan kamu.
+</p>
+
+<div class="ad">
+AREA IKLAN
+</div>
+
+<div class="timer" id="timer">10</div>
+
+<div class="status" id="status">
+Mohon tunggu 10 detik...
+</div>
+
+<button id="continueBtn" disabled>
+MENYIAPKAN LINK...
+</button>
+
+<footer>
+© 2026 DA•OFFICIAL SAFELINK
+</footer>
+
+</div>
+
+<script>
+
+const params = new URLSearchParams(location.search);
+const code = params.get('code');
+
+let seconds = 10;
+let destination = null;
+let countdown = null;
+
+const timer = document.getElementById('timer');
+const statusText = document.getElementById('status');
+const button = document.getElementById('continueBtn');
+
+function stopRedirect(message) {
+  if (countdown) clearInterval(countdown);
+
+  timer.textContent = '!';
+  statusText.textContent = message;
+  button.disabled = true;
+  button.textContent = 'LINK TIDAK TERSEDIA';
+}
+
+async function loadShortlink() {
+  if (!code || !/^[a-f0-9]{10}$/i.test(code)) {
+    stopRedirect('Kode link tidak valid.');
+    return;
+  }
+
+  try {
+    const { data, error } = await db.rpc(
+      'resolve_shortlink',
+      { p_code: code }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      stopRedirect('Link tidak ditemukan atau sudah dinonaktifkan.');
+      return;
+    }
+
+    const parsed = new URL(data[0].destination_url);
+
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      stopRedirect('URL tujuan tidak aman.');
+      return;
+    }
+
+    destination = parsed.href;
+
+    statusText.textContent = 'Tunggu ' + seconds + ' detik...';
+
+    countdown = setInterval(() => {
+      seconds--;
+      timer.textContent = seconds;
+      statusText.textContent = 'Tunggu ' + seconds + ' detik...';
+
+      if (seconds <= 0) {
+        clearInterval(countdown);
+        statusText.textContent = 'Link siap dibuka!';
+        button.disabled = false;
+        button.textContent = 'LANJUTKAN KE WEBSITE →';
+      }
+    }, 1000);
+
+  } catch (error) {
+    console.error(error);
+    stopRedirect('Terjadi kesalahan saat memuat link.');
+  }
+}
+
+button.addEventListener('click', () => {
+  if (destination) {
+    location.assign(destination);
+  }
+});
+
+loadShortlink();
+
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js">
+</script>
+
+</body>
+</html>
