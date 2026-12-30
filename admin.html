@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffdf7">
+<title>Admin | DA OFFICIAL SAFELINK</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:#fffdf7;
+color:#171717;
+padding:18px;
+background-image:radial-gradient(#aaa 1px,transparent 1px);
+background-size:15px 15px;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+
+.logo{font-size:21px;font-weight:1000}
+.logo span{color:#2563eb}
+
+.container{max-width:950px;margin:auto}
+
+.card{
+background:white;
+border:3px solid #171717;
+border-radius:14px;
+padding:20px;
+margin-bottom:20px;
+box-shadow:5px 5px 0 #171717;
+}
+
+h2{font-size:21px;margin-bottom:15px}
+
+input{
+width:100%;
+padding:13px;
+border:2px solid #171717;
+border-radius:8px;
+margin:8px 0;
+font-size:15px;
+}
+
+button{
+padding:11px 15px;
+border:2px solid #171717;
+border-radius:8px;
+background:#ffd400;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.blue{background:#2563eb;color:white}
+.red{background:#ff3b30;color:white}
+.green{background:#16a34a;color:white}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+}
+
+.stat{
+padding:18px 10px;
+border:2px solid #171717;
+border-radius:10px;
+box-shadow:3px 3px 0 #171717;
+background:#ffd400;
+}
+
+.stat:nth-child(2){background:#93c5fd}
+.stat:nth-child(3){background:#86efac}
+
+.stat small{font-weight:bold}
+.stat h3{font-size:27px;margin-top:8px}
+
+.table-wrap{overflow-x:auto}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:550px;
+font-size:13px;
+}
+
+th,td{
+padding:12px 8px;
+border-bottom:2px solid #eee;
+text-align:left;
+}
+
+th{background:#ffd400}
+
+.actions{
+display:flex;
+gap:6px;
+flex-wrap:wrap;
+}
+
+.actions button{font-size:11px;padding:8px}
+
+#dashboard{display:none}
+
+#message{
+font-size:13px;
+margin-top:10px;
+font-weight:bold;
+}
+
+footer{
+text-align:center;
+padding:25px;
+font-size:12px;
+font-weight:bold;
+}
+
+@media(max-width:500px){
+.stats{grid-template-columns:1fr}
+header{align-items:flex-start}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<div class="logo">DA<span>•</span>OFFICIAL ADMIN</div>
+<button onclick="refreshData()">↻ Refresh</button>
+</header>
+
+<!-- LOGIN -->
+<section class="card" id="loginBox">
+<h2>🔐 Admin Login</h2>
+
+<input id="email" type="email"
+placeholder="Email admin" autocomplete="username">
+
+<input id="password" type="password"
+placeholder="Password admin" autocomplete="current-password">
+
+<button class="blue" id="loginBtn" onclick="login()">
+LOGIN DASHBOARD
+</button>
+
+<div id="message"></div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+
+<div class="stats">
+<div class="stat">
+<small>TOTAL SHORTLINK</small>
+<h3 id="totalLinks">0</h3>
+</div>
+
+<div class="stat">
+<small>TOTAL KLIK</small>
+<h3 id="totalClicks">0</h3>
+</div>
+
+<div class="stat">
+<small>LINK AKTIF</small>
+<h3 id="activeLinks">0</h3>
+</div>
+</div>
+
+<div class="card" style="margin-top:22px">
+<h2>🔗 Manajemen Shortlink</h2>
+
+<p id="listStatus">Memuat data...</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>KODE</th>
+<th>KLIK</th>
+<th>STATUS</th>
+<th>AKSI</th>
+</tr>
+</thead>
+<tbody id="linkList"></tbody>
+</table>
+</div>
+
+<button onclick="refreshData()" style="margin-top:18px">
+MUAT ULANG DATA
+</button>
+<button class="red" onclick="logout()">
+LOGOUT
+</button>
+</div>
+
+</section>
+
+<footer>
+© 2026 DA•OFFICIAL SAFELINK
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+const loginBox = document.getElementById('loginBox');
+const dashboard = document.getElementById('dashboard');
+const message = document.getElementById('message');
+
+function showLogin(text='') {
+  loginBox.style.display='block';
+  dashboard.style.display='none';
+  message.textContent=text;
+}
+
+async function login() {
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  const btn=document.getElementById('loginBtn');
+
+  if(!email || !password){
+    message.textContent='Isi email dan password!';
+    return;
+  }
+
+  btn.disabled=true;
+  message.textContent='Memeriksa akun...';
+
+  try{
+    const {error}=await db.auth.signInWithPassword({
+      email,password
+    });
+
+    if(error) throw error;
+
+    await checkAdmin();
+
+  }catch(e){
+    message.textContent='Login gagal: '+e.message;
+  }finally{
+    btn.disabled=false;
+  }
+}
+
+async function checkAdmin(){
+  const {data:{user},error:authError}=await db.auth.getUser();
+
+  if(authError || !user){
+    showLogin('Silakan login.');
+    return;
+  }
+
+  const {data,error}=await db
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id',user.id)
+    .maybeSingle();
+
+  if(error || !data){
+    await db.auth.signOut();
+    showLogin('Akun ini tidak memiliki akses admin.');
+    return;
+  }
+
+  loginBox.style.display='none';
+  dashboard.style.display='block';
+
+  await refreshData();
+}
+
+async function refreshData(){
+  const status=document.getElementById('listStatus');
+  const tbody=document.getElementById('linkList');
+
+  status.textContent='Mengambil data...';
+  tbody.replaceChildren();
+
+  try{
+    const {data,error}=await db
+      .from('safelinks')
+      .select('id,code,destination_url,clicks,is_active,created_at')
+      .order('created_at',{ascending:false})
+      .limit(100);
+
+    if(error) throw error;
+
+    const links=data || [];
+
+    document.getElementById('totalLinks').textContent=links.length;
+
+    document.getElementById('totalClicks').textContent=
+      links.reduce((sum,item)=>sum+Number(item.clicks||0),0);
+
+    document.getElementById('activeLinks').textContent=
+      links.filter(item=>item.is_active).length;
+
+    links.forEach(item=>{
+      const tr=document.createElement('tr');
+
+      const code=document.createElement('td');
+      code.textContent=item.code;
+
+      const clicks=document.createElement('td');
+      clicks.textContent=item.clicks;
+
+      const state=document.createElement('td');
+      state.textContent=item.is_active?'AKTIF':'NONAKTIF';
+
+      const action=document.createElement('td');
+      action.className='actions';
+
+      const toggle=document.createElement('button');
+      toggle.textContent=item.is_active?'NONAKTIFKAN':'AKTIFKAN';
+      toggle.className=item.is_active?'red':'green';
+      toggle.onclick=()=>toggleLink(item.id,!item.is_active);
+
+      const del=document.createElement('button');
+      del.textContent='HAPUS';
+      del.className='red';
+      del.onclick=()=>deleteLink(item.id,item.code);
+
+      action.append(toggle,del);
+      tr.append(code,clicks,state,action);
+      tbody.appendChild(tr);
+    });
+
+    status.textContent=links.length+' link ditemukan.';
+
+  }catch(e){
+    status.textContent='Gagal memuat data: '+e.message;
+  }
+}
+
+async function toggleLink(id,active){
+  try{
+    const {error}=await db
+      .from('safelinks')
+      .update({is_active:active})
+      .eq('id',id);
+
+    if(error) throw error;
+
+    await refreshData();
+
+  }catch(e){
+    alert('Gagal mengubah status: '+e.message);
+  }
+}
+
+async function deleteLink(id,code){
+  if(!confirm('Hapus shortlink '+code+' secara permanen?'))return;
+
+  try{
+    const {error}=await db
+      .from('safelinks')
+      .delete()
+      .eq('id',id);
+
+    if(error) throw error;
+
+    await refreshData();
+
+  }catch(e){
+    alert('Gagal menghapus: '+e.message);
+  }
+}
+
+async function logout(){
+  await db.auth.signOut();
+  showLogin('Kamu sudah logout.');
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){
+    showLogin();
+  }
+});
+
+(async()=>{
+  const {data:{session}}=await db.auth.getSession();
+
+  if(session){
+    await checkAdmin();
+  }
+})();
+
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js">
+</script>
+</body>
+</html>
